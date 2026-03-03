@@ -1,0 +1,45 @@
+@theme {
+  /* LIGHT THEME: 100% white */
+  --color-bg: #ffffff;          /* page */
+  --color-panel: #ffffff;       /* cards/surfaces */
+  --color-muted: #f6f7f9;       /* subtle sections (still looks white) */
+  --color-fg: #242732;          /* institutional dark blue (text) */
+  --color-border: color-mix(in oklab, #242732 14%, transparent);
+
+  /* keep your brand tokens (example) */
+  --color-primary: #c9a751;
+  --color-primary-fg: #242732;
+
+  --color-secondary: #5fbbb9;
+  --color-secondary-fg: #102423;
+
+  --color-danger: #9b1817;
+  --color-danger-fg: #fff7f2;
+
+  --color-link: #5fbbb9;
+
+  --color-flag-red: #db281c;
+  --color-flag-yellow: #f4a410;
+  --color-flag-green: #007c38;
+}
+
+/* DARK THEME: “black theme” = institutional blue as the base */
+html[data-theme="bolivia-dark"] {
+  --color-bg: #242732;          /* institutional blue = your “black” */
+  --color-panel: #2b3040;       /* slightly lighter surface */
+  --color-muted: #30364a;       /* muted surface */
+  --color-fg: #ffffff;          /* text */
+  --color-border: color-mix(in oklab, #ffffff 14%, transparent);
+
+  /* keep accents consistent */
+  --color-primary: #c9a751;
+  --color-primary-fg: #1a1e2b;
+
+  --color-secondary: #5fbbb9;
+  --color-secondary-fg: #0b1f1e;
+
+  --color-danger: #9b1817;
+  --color-danger-fg: #fff7f2;
+
+  --color-link: #5fbbb9;
+}
