@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type React from "react";
 
 import { cx } from "../_shared/cx";
@@ -16,14 +17,25 @@ export function Textarea({
   hint?: string;
   error?: string;
 }) {
+  const generatedId = useId();
+  const textareaId = props.id ?? generatedId;
   const invalid = Boolean(error);
+  const hintId = hint && !invalid ? `${textareaId}-hint` : undefined;
+  const errorId = invalid ? `${textareaId}-error` : undefined;
+  const describedBy = errorId ?? hintId;
 
   return (
     <label className="block space-y-1.5">
-      {label ? <Text size="sm" className="font-medium">{label}</Text> : null}
+      {label ? (
+        <Text size="sm" className="font-medium">
+          {label}
+        </Text>
+      ) : null}
       <textarea
         {...props}
+        id={textareaId}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         className={cx(
           "w-full min-h-28 px-3 py-2 rounded-[calc(var(--ui-radius)-10px)]",
           "bg-bg text-fg border border-border shadow-[var(--ui-shadow-soft)]",
@@ -33,7 +45,15 @@ export function Textarea({
           className
         )}
       />
-      {error ? <Text size="xs" tone="danger">{error}</Text> : hint ? <Text size="xs" tone="muted">{hint}</Text> : null}
+      {error ? (
+        <Text id={errorId} size="xs" tone="danger" role="alert">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text id={hintId} size="xs" tone="muted">
+          {hint}
+        </Text>
+      ) : null}
     </label>
   );
 }

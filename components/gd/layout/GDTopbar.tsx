@@ -13,20 +13,18 @@ export function GDTopbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-panel/90 backdrop-blur">
       <div className="h-16 px-[var(--space-page-x)] flex items-center gap-3">
-        {/* ✅ Menú móvil animado (drawer) */}
         <GDMobileDrawer />
 
-        {/* Nav horizontal (desde md) */}
         <nav className="hidden md:flex items-center gap-2 overflow-x-auto">
           {TOPNAV.map((it) => (
-            <TopLink key={it.label} item={it} active={it.label === "Inicio"} />
+            <TopLink key={it.label} item={it} />
           ))}
         </nav>
 
         <div className="flex-1" />
         <ThemeSwitch />
-        <Button href="/login" variant="secondary">
-          Entrar
+        <Button href="/design-system" variant="secondary">
+          UI System
         </Button>
       </div>
     </header>

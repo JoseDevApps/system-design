@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { animate, stagger, set, remove } from "animejs";
 import { cx } from "@/design-system/components/_shared/cx";
-import { Information, UserMultiple, Tools, Map, Flash } from "@carbon/icons-react";
+import { Information, Map } from "@carbon/icons-react";
+import { GD_MENU } from "./gdMenu";
 
 /**
  * Drawer móvil para el menú GD.
@@ -13,19 +14,10 @@ import { Information, UserMultiple, Tools, Map, Flash } from "@carbon/icons-reac
  * - Animación: overlay fade + drawer slide + items stagger.
  */
 
-type MenuItem = {
-  label: string;
-  href: string;
-  icon: React.ReactNode;
-};
-
-const MENU: MenuItem[] = [
-  { label: "Información General", href: "/gd", icon: <Information size={16} className="fill-current" /> },
-  { label: "Empresas Instaladoras", href: "/gd/instaladora", icon: <UserMultiple size={16} className="fill-current" /> },
-  { label: "Dimensionamiento", href: "/gd/dimensionamiento", icon: <Tools size={16} className="fill-current" /> },
-  { label: "Geovisor", href: "/gd/geovisor", icon: <Map size={16} className="fill-current" /> },
-  { label: "Geo-ElectroLinera", href: "/gd/geolinera", icon: <Flash size={16} className="fill-current" /> },
-];
+const ICONS = {
+  overview: <Information size={16} className="fill-current" />,
+  geovisor: <Map size={16} className="fill-current" />,
+} as const;
 
 function isActivePath(pathname: string, href: string) {
   if (href === "/gd") return pathname === "/gd";
@@ -42,42 +34,91 @@ function usePrefersReducedMotion() {
 export function GDMobileDrawer() {
   const pathname = usePathname();
   const reducedMotion = usePrefersReducedMotion();
+  const headingId = useId();
 
-  // open = intención del usuario; rendered = si el drawer está montado en el DOM
   const [open, setOpen] = useState(false);
   const [rendered, setRendered] = useState(false);
 
-  // refs para animación
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
-  // Abre: monta y anima
   const openDrawer = () => {
     if (open) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     setRendered(true);
     setOpen(true);
   };
 
-  // Cierra: anima y desmonta al final
   const closeDrawer = () => {
     if (!open) return;
     setOpen(false);
   };
 
-  // Cierre con ESC
   useEffect(() => {
-    if (!rendered) return;
+    if (!(rendered && open)) return;
+
+    const drawer = drawerRef.current;
+    if (!drawer) return;
+
+    const selectors =
+      'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+    const getFocusable = () => Array.from(drawer.querySelectorAll<HTMLElement>(selectors));
+    const focusable = getFocusable();
+    const initialFocus = closeButtonRef.current ?? focusable[0];
+    initialFocus?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const candidates = getFocusable();
+      if (!candidates.length) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = candidates[0];
+      const last = candidates[candidates.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (!active || !drawer.contains(active)) {
+        e.preventDefault();
+        first.focus();
+        return;
+      }
+
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [rendered, open]);
+
+  useEffect(() => {
+    if (rendered) return;
+
+    const restoreTarget = previousFocusRef.current ?? triggerRef.current;
+    restoreTarget?.focus();
   }, [rendered]);
 
-  // Si cambia la ruta, cerramos el drawer (UX limpio)
   useEffect(() => {
     if (rendered) closeDrawer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -158,6 +199,9 @@ export function GDMobileDrawer() {
     <>
       {/* Trigger (solo móvil) */}
       <button
+        ref={(node) => {
+          triggerRef.current = node;
+        }}
         type="button"
         onClick={openDrawer}
         className={cx(
@@ -178,7 +222,7 @@ export function GDMobileDrawer() {
         <div className="lg:hidden">
           {/* Overlay */}
           <div
-            ref={(n) => (overlayRef.current = n)}
+            ref={overlayRef}
             className="fixed inset-0 z-50 bg-black/40"
             onClick={closeDrawer}
             aria-hidden="true"
@@ -187,7 +231,7 @@ export function GDMobileDrawer() {
           {/* Drawer */}
           <div
             id="gd-mobile-drawer"
-            ref={(n) => (drawerRef.current = n)}
+            ref={drawerRef}
             className={cx(
               "fixed z-50 left-0 top-0 h-dvh",
               "w-[min(320px,88vw)]",
@@ -198,21 +242,25 @@ export function GDMobileDrawer() {
             )}
             role="dialog"
             aria-modal="true"
-            aria-label="Menú Generación Distribuida"
+            aria-labelledby={headingId}
           >
-            {/* Header */}
             <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="size-9 rounded-[calc(var(--ui-radius)-10px)] bg-white/10 border border-white/15 grid place-items-center font-display">
                   PGD
                 </div>
                 <div className="min-w-0">
-                  <div className="font-display text-sm truncate">PGD</div>
+                  <h2 id={headingId} className="font-display text-sm truncate">
+                    PGD
+                  </h2>
                   <div className="text-xs text-white/60 truncate">Plantas de GD</div>
                 </div>
               </div>
 
               <button
+                ref={(node) => {
+                  closeButtonRef.current = node;
+                }}
                 type="button"
                 onClick={closeDrawer}
                 className="h-10 w-10 rounded-[calc(var(--ui-radius)-10px)] border border-white/15 bg-white/10 hover:bg-white/15 grid place-items-center"
@@ -229,14 +277,16 @@ export function GDMobileDrawer() {
               </div>
 
               <nav className="space-y-1" aria-label="Menú GD">
-                {MENU.map((item, idx) => {
+                {GD_MENU.map((item, idx) => {
                   const active = isActivePath(pathname, item.href);
 
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      ref={(n) => (itemRefs.current[idx] = n)}
+                      ref={(node) => {
+                        itemRefs.current[idx] = node;
+                      }}
                       className={cx(
                         "flex items-center gap-3",
                         "px-3 py-2 rounded-[calc(var(--ui-radius)-12px)] text-sm",
@@ -245,7 +295,7 @@ export function GDMobileDrawer() {
                       )}
                       aria-current={active ? "page" : undefined}
                     >
-                      <span className="text-white/70">{item.icon}</span>
+                      <span className="text-white/70">{ICONS[item.icon]}</span>
                       <span className="truncate">{item.label}</span>
                     </Link>
                   );

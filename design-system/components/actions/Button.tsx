@@ -5,6 +5,22 @@ import { cx } from "../_shared/cx";
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 type Size = "sm" | "md" | "lg";
 
+type ButtonOwnProps = {
+  variant?: Variant;
+  size?: Size;
+  className?: string;
+};
+
+type ButtonAsLinkProps = ButtonOwnProps &
+  Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "href"> & {
+    href: string;
+  };
+
+type ButtonAsButtonProps = ButtonOwnProps &
+  Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
+    href?: undefined;
+  };
+
 const sizeStyles: Record<Size, string> = {
   sm: "h-9 px-3 text-sm",
   md: "h-10 px-4 text-sm",
@@ -19,17 +35,11 @@ const variantStyles: Record<Variant, string> = {
 };
 
 export function Button({
-  href,
   variant = "primary",
   size = "md",
   className,
   ...props
-}: {
-  href?: string;
-  variant?: Variant;
-  size?: Size;
-  className?: string;
-} & (React.ButtonHTMLAttributes<HTMLButtonElement> | React.AnchorHTMLAttributes<HTMLAnchorElement>)) {
+}: ButtonAsLinkProps | ButtonAsButtonProps) {
   const base = cx(
     "inline-flex items-center justify-center gap-2",
     "rounded-[calc(var(--ui-radius)-8px)] border border-border shadow-[var(--ui-shadow-soft)]",
@@ -40,9 +50,11 @@ export function Button({
     className
   );
 
-  if (href) {
-    return <Link href={href} className={base} {...(props as any)} />;
+  if ("href" in props && typeof props.href === "string") {
+    const { href, ...linkProps } = props;
+    return <Link href={href} className={base} {...linkProps} />;
   }
 
-  return <button className={base} {...(props as any)} />;
+  const { type = "button", ...buttonProps } = props;
+  return <button type={type} className={base} {...buttonProps} />;
 }

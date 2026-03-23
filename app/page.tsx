@@ -29,18 +29,8 @@ export default function Home() {
 
             <div className="mt-5 grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
               <ActionTile title="General info" desc="Overview, requirements, flow." href="/gd" />
-              <ActionTile
-                title="Installers"
-                desc="Registered installer companies."
-                href="/gd/instaladora"
-              />
-              <ActionTile
-                title="Sizing tool"
-                desc="Preliminary capacity sizing."
-                href="/gd/dimensionamiento"
-              />
               <ActionTile title="Geovisor" desc="Maps and layers." href="/gd/geovisor" />
-              <ActionTile title="Geo-ElectroLinera" desc="Infrastructure points." href="/gd/geolinera" />
+              <ActionTile title="Design system" desc="Reusable components." href="/design-system" />
               <ActionTile
                 title="Procedures (external)"
                 desc="Official procedures page."
@@ -69,8 +59,8 @@ export default function Home() {
             <Divider className="my-5" />
 
             <div className="flex flex-wrap gap-3">
-              <Button href="/login" variant="secondary">
-                Login
+              <Button href="/gd" variant="secondary">
+                Open GD
               </Button>
               <Button href="/design-system" variant="ghost">
                 UI Showcase
@@ -240,8 +230,8 @@ function TopBar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Button href="/login" variant="secondary">
-            Login
+          <Button href="/design-system" variant="secondary">
+            UI Showcase
           </Button>
         </div>
       </div>

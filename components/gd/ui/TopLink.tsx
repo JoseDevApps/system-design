@@ -1,13 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cx } from "@/design-system/components/_shared/cx";
 
 export function TopLink({
   item,
-  active,
 }: {
   item: { label: string; href: string; external?: boolean };
-  active?: boolean;
 }) {
+  const pathname = usePathname();
+  const active = !item.external && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+
   const cls = cx(
     "px-3 h-10 inline-flex items-center rounded-[calc(var(--ui-radius)-10px)]",
     "border border-transparent hover:bg-muted",
@@ -23,7 +27,7 @@ export function TopLink({
   }
 
   return (
-    <Link className={cls} href={item.href}>
+    <Link className={cls} href={item.href} aria-current={active ? "page" : undefined}>
       {item.label}
     </Link>
   );

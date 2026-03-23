@@ -1,44 +1,48 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { cx } from "@/design-system/components/_shared/cx";
+import {
+  applyDocumentTheme,
+  DEFAULT_UI_THEME,
+  sanitizeUITheme,
+  UI_THEME_STORAGE_KEY,
+} from "@/design-system/foundations/uiPreferences";
 
-const STORAGE_KEY = "gd.theme";
 const LIGHT = "light";
-const DARK = "bolivia-dark"; // usa el mismo nombre que tu tokens/color.css
+const DARK = "bolivia-dark";
 
-function usePrefersDark() {
-  return useMemo(() => {
-    if (typeof window === "undefined") return false;
-    return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? false;
-  }, []);
+function resolveInitialTheme() {
+  if (typeof document === "undefined") return DEFAULT_UI_THEME;
+
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(UI_THEME_STORAGE_KEY);
+  } catch {
+    saved = null;
+  }
+
+  return sanitizeUITheme(saved ?? document.documentElement.dataset.theme ?? DEFAULT_UI_THEME);
 }
 
 export function ThemeSwitch() {
-  const prefersDark = usePrefersDark();
-  const [theme, setTheme] = useState<string>(LIGHT);
-
-  // Inicializa: localStorage -> html[data-theme] -> system preference
-  useEffect(() => {
-    const html = document.documentElement;
-
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const fromHtml = html.dataset.theme;
-
-    const initial =
-      saved ?? fromHtml ?? (prefersDark ? DARK : LIGHT);
-
-    html.dataset.theme = initial;
-    setTheme(initial);
-  }, [prefersDark]);
+  const [theme, setTheme] = useState<string>(() => resolveInitialTheme());
 
   const isDark = theme === DARK;
 
   function toggle() {
-    const next = isDark ? LIGHT : DARK;
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem(STORAGE_KEY, next);
-    setTheme(next);
+    setTheme((current) => {
+      const next = current === DARK ? LIGHT : DARK;
+      const applied = applyDocumentTheme(next);
+
+      try {
+        localStorage.setItem(UI_THEME_STORAGE_KEY, applied);
+      } catch {
+        // ignore localStorage restrictions
+      }
+
+      return applied;
+    });
   }
 
   return (
@@ -59,12 +63,12 @@ export function ThemeSwitch() {
       {/* Track label */}
       <span
         className={cx(
-            "absolute select-none text-[10px] leading-none text-fg/70",
-            isDark ? "left-3 text-left" : "right-3 text-right"
+          "absolute select-none text-[10px] leading-none text-fg/70",
+          isDark ? "left-3 text-left" : "right-3 text-right"
         )}
-        >
+      >
         {isDark ? "Dark" : "Light"}
-    </span>
+      </span>
 
       {/* Thumb */}
       <span

@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { cx } from "../_shared/cx";
 import { Text } from "../data-display/Text";
 import { Divider } from "../data-display/Divider";
@@ -22,6 +22,8 @@ export function Modal({
   children?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
     const el = ref.current;
@@ -53,19 +55,41 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
       className={cx(
         "p-0 bg-transparent border-0 w-[min(680px,calc(100vw-32px))]",
         "overflow-visible"
       )}
       onClick={(e) => {
-        // click outside closes (basic behavior)
         if (e.target === ref.current) onOpenChange(false);
       }}
     >
       <div className="rounded-[var(--ui-radius)] bg-panel border border-border shadow-[var(--ui-shadow)]">
-        <div className="p-5 space-y-2">
-          {title ? <Text as="h3" variant="h3">{title}</Text> : null}
-          {description ? <Text tone="muted" size="sm">{description}</Text> : null}
+        <div className="p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              {title ? (
+                <Text id={titleId} as="h3" variant="h3">
+                  {title}
+                </Text>
+              ) : null}
+              {description ? (
+                <Text id={descriptionId} tone="muted" size="sm">
+                  {description}
+                </Text>
+              ) : null}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="size-9 shrink-0 rounded-[calc(var(--ui-radius)-10px)] border border-border bg-muted text-fg/80 hover:bg-bg"
+              aria-label="Close modal"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <Divider />

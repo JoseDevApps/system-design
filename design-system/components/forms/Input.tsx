@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import type React from "react";
 
 import { cx } from "../_shared/cx";
@@ -16,14 +17,25 @@ export function Input({
   hint?: string;
   error?: string;
 }) {
+  const generatedId = useId();
+  const inputId = props.id ?? generatedId;
   const invalid = Boolean(error);
+  const hintId = hint && !invalid ? `${inputId}-hint` : undefined;
+  const errorId = invalid ? `${inputId}-error` : undefined;
+  const describedBy = errorId ?? hintId;
 
   return (
     <label className="block space-y-1.5">
-      {label ? <Text size="sm" className="font-medium">{label}</Text> : null}
+      {label ? (
+        <Text size="sm" className="font-medium">
+          {label}
+        </Text>
+      ) : null}
       <input
         {...props}
+        id={inputId}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         className={cx(
           "w-full h-10 px-3 rounded-[calc(var(--ui-radius)-10px)]",
           "bg-bg text-fg border border-border shadow-[var(--ui-shadow-soft)]",
@@ -33,7 +45,15 @@ export function Input({
           className
         )}
       />
-      {error ? <Text size="xs" tone="danger">{error}</Text> : hint ? <Text size="xs" tone="muted">{hint}</Text> : null}
+      {error ? (
+        <Text id={errorId} size="xs" tone="danger" role="alert">
+          {error}
+        </Text>
+      ) : hint ? (
+        <Text id={hintId} size="xs" tone="muted">
+          {hint}
+        </Text>
+      ) : null}
     </label>
   );
 }

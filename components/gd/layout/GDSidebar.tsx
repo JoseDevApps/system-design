@@ -5,24 +5,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, stagger, set, remove } from "animejs";
 import { cx } from "@/design-system/components/_shared/cx";
-import {
-  Information,
-  UserMultiple,
-  Tools,
-  Map,
-  Flash,
-  FitToWidth,
-} from "@carbon/icons-react";
+import { Information, Map, FitToWidth } from "@carbon/icons-react";
+import { GD_MENU } from "./gdMenu";
 
-type MenuItem = { label: string; href: string; icon: React.ReactNode };
-
-const MENU: MenuItem[] = [
-  { label: "Información General", href: "/gd", icon: <Information size={16} className="fill-current" /> },
-  { label: "Empresas Instaladoras Inscritas", href: "/gd/instaladora", icon: <UserMultiple size={16} className="fill-current" /> },
-  { label: "Herramienta de dimensionamiento", href: "/gd/dimensionamiento", icon: <Tools size={16} className="fill-current" /> },
-  { label: "Geovisor", href: "/gd/geovisor", icon: <Map size={16} className="fill-current" /> },
-  { label: "Geo-ElectroLinera", href: "/gd/geolinera", icon: <Flash size={16} className="fill-current" /> },
-];
+const ICONS = {
+  overview: <Information size={16} className="fill-current" />,
+  geovisor: <Map size={16} className="fill-current" />,
+} as const;
 
 const WIDTH_EXPANDED = 290;
 const WIDTH_COLLAPSED = 92;
@@ -278,7 +267,7 @@ export function GDSidebar() {
 
   return (
     <aside
-      ref={(n) => (asideRef.current = n)}
+      ref={asideRef}
       className={cx(
         "hidden lg:flex shrink-0",
         "sticky top-0 h-dvh",
@@ -311,7 +300,7 @@ export function GDSidebar() {
                 </div>
 
                 <div
-                  ref={(n) => (brandTextWrapRef.current = n)}
+                  ref={brandTextWrapRef}
                   className="min-w-0 leading-tight"
                   style={{ display: "block" }}
                 >
@@ -381,7 +370,7 @@ export function GDSidebar() {
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
           <div className="px-4 pt-4 pb-2">
             <div
-              ref={(n) => (sectionTitleRef.current = n)}
+              ref={sectionTitleRef}
               className="text-xs font-display text-white/50 tracking-wide overflow-hidden"
               style={{ display: collapsed ? "none" : "block" }}
             >
@@ -390,7 +379,7 @@ export function GDSidebar() {
           </div>
 
           <div className="px-2 pb-6">
-            <details ref={(n) => (detailsRef.current = n)} open className="group">
+            <details ref={detailsRef} open className="group">
               <summary
                 className={cx(
                   "list-none cursor-pointer select-none",
@@ -405,7 +394,7 @@ export function GDSidebar() {
                   </span>
 
                   <span
-                    ref={(n) => (groupLabelWrapRef.current = n)}
+                    ref={groupLabelWrapRef}
                     className="font-display text-sm text-white/90 truncate overflow-hidden"
                     style={{ display: collapsed ? "none" : "inline" }}
                   >
@@ -414,7 +403,7 @@ export function GDSidebar() {
                 </span>
 
                 <span
-                  ref={(n) => (chevronRef.current = n)}
+                  ref={chevronRef}
                   className="text-white/45 inline-flex"
                   aria-hidden="true"
                   style={{ display: collapsed ? "none" : "inline-flex" }}
@@ -423,9 +412,9 @@ export function GDSidebar() {
                 </span>
               </summary>
 
-              <div ref={(n) => (submenuWrapRef.current = n)} className="mt-2">
+              <div ref={submenuWrapRef} className="mt-2">
                 <nav className={cx("space-y-1", collapsed ? "px-1" : "pl-2 pr-2")} aria-label="Menú GD">
-                  {MENU.map((item, idx) => {
+                  {GD_MENU.map((item, idx) => {
                     const active = isActivePath(pathname, item.href);
 
                     return (
@@ -435,7 +424,9 @@ export function GDSidebar() {
                         aria-current={active ? "page" : undefined}
                         aria-label={item.label}
                         title={collapsed ? item.label : undefined}
-                        ref={(n) => (itemLinkRefs.current[idx] = n)}
+                        ref={(node) => {
+                          itemLinkRefs.current[idx] = node;
+                        }}
                         {...bindItemMotion(idx)}
                         className={cx(
                           "flex items-center gap-3",
@@ -447,10 +438,12 @@ export function GDSidebar() {
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                         )}
                       >
-                        <span className="text-white/70 shrink-0">{item.icon}</span>
+                        <span className="text-white/70 shrink-0">{ICONS[item.icon]}</span>
 
                         <span
-                          ref={(n) => (itemLabelWrapRefs.current[idx] = n)}
+                          ref={(node) => {
+                            itemLabelWrapRefs.current[idx] = node;
+                          }}
                           className="min-w-0 truncate overflow-hidden"
                           style={{ display: collapsed ? "none" : "inline" }}
                         >
